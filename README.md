@@ -188,3 +188,25 @@ Open GitHub → Actions → **Connectly app packages** → latest successful run
 The default app URL is `https://connectly-gamma-lyart.vercel.app`. Make sure the intended `phase-1-auth-friends` build has been promoted to that Vercel production domain before distributing the wrappers. You can override the Android build URL with the `CONNECTLY_WEB_URL` environment variable and the desktop URL with that variable when launching the Electron app.
 
 The mobile and desktop wrappers use the hosted app's existing account, storage and messaging services. E2EE is still not enabled in Connectly; packaging does not change that security status.
+
+
+## Phase 2 branch: stories and product scope
+
+The active development branch is phase-2-stories-e2ee-readiness. It retains the existing authentication, friend requests, direct/group chats, message reactions, one-time QR friend connection and account-level chat synchronization.
+
+- Stories: friends-only text/photo/video updates, private storage, and 24-hour expiry. Source: src/components/stories-panel.tsx, schema/policies: supabase/stories.sql.
+- Theme: existing light and dark/glass themes remain available.
+- Voice/video calling: removed from the Phase 2 navigation and chat header; this is not part of the requested product.
+- Reactions and QR friend connections: retained from the existing feature pack.
+- Multi-device: signing into the same account on multiple devices synchronizes server-backed chats through Supabase Auth and Realtime. This is not cryptographic device-key sync.
+
+### Important E2EE status
+
+**End-to-end encryption is not yet implemented.** Existing message content remains readable in the Supabase database. Do not use this build for confidential messages or represent it as E2EE. The existing E2EE evaluation requires a reviewed protocol and a Matrix-compatible homeserver (or another independently reviewed service), device verification, encrypted attachments, key recovery/revocation and independent security review. See docs/PHASE_2_PLAN.md and docs/E2EE_LIBRARY_EVALUATION.md.
+
+### Phase 2 setup
+
+1. Restore the Connectly Supabase project if it is paused.
+2. Review and apply supabase/stories.sql only after confirming the Phase 1 security and feature-pack migrations are already applied.
+3. Add the new branch to the hosting provider and configure the existing Supabase public environment variables.
+4. Run npm install, npm run typecheck, and npm run build.
