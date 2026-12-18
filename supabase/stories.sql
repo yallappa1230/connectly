@@ -73,4 +73,16 @@ using (
 drop policy if exists story_media_delete_own on storage.objects;
 create policy story_media_delete_own on storage.objects for delete to authenticated
 using (bucket_id = 'story-media' and (storage.foldername(name))[1] = (select auth.uid())::text);
+do $
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (
+       select 1 from pg_publication_tables
+       where pubname = 'supabase_realtime'
+         and schemaname = 'public'
+         and tablename = 'story_posts'
+     ) then
+    alter publication supabase_realtime add table public.story_posts;
+  end if;
+end $;
 commit;
