@@ -2,6 +2,7 @@
 
 import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { StoriesPanel } from '@/components/stories-panel'
 
 type Profile = { id: string; username: string; full_name: string | null; avatar_url: string | null; created_at?: string }
 type RequestRow = { id: string; sender_id: string; receiver_id: string; status: 'pending'|'accepted'|'declined'|'cancelled'; created_at: string; person?: Profile }
@@ -1575,7 +1576,6 @@ export function ConnectlyShell({ userId, email, initialProfile }: { userId: stri
     { id: 'chats', icon: '▤', label: 'Chats', count: chats.reduce((n, chat) => n + chat.unreadCount, 0) },
     { id: 'updates', icon: '◉', label: 'Updates' },
     { id: 'communities', icon: '♧', label: 'Communities' },
-    { id: 'calls', icon: '☎', label: 'Calls' },
   ]
   const firstName = profile.full_name?.trim().split(/\s+/)[0] || profile.username || 'there'
   const searchedChats = chats.filter((chat) => {
@@ -1870,8 +1870,6 @@ export function ConnectlyShell({ userId, email, initialProfile }: { userId: stri
                 <div className="conversation-actions">
                   <button type="button" className="conversation-action-button" title="Search this chat" aria-label="Search this chat" onClick={() => { setMessageSearchOpen((value) => !value); setMessageSearch('') }}>⌕</button>
                   {activeChatPerson && <>
-                    <button type="button" className="conversation-action-button" title="Video call" aria-label="Video call" disabled={!!callState} onClick={() => void startCall(activeChatPerson, 'video')}>▣</button>
-                    <button type="button" className="conversation-action-button" title="Audio call" aria-label="Audio call" disabled={!!callState} onClick={() => void startCall(activeChatPerson, 'audio')}>☎</button>
                   </>}
                   <button type="button" className="conversation-action-button" title="More chat options" aria-label="More chat options" onClick={() => setChatMenuFor(chatMenuFor === activeChatId ? null : activeChatId)}>⋮</button>
                   {chatMenuFor === activeChatId && <div className="conversation-more-menu">
@@ -1968,10 +1966,7 @@ export function ConnectlyShell({ userId, email, initialProfile }: { userId: stri
           </>}
         </section>}
 
-        {tab === 'updates' && <section className="content-stack whatsapp-placeholder-page">
-          <div className="inbox-title-row"><div><p className="eyebrow">UPDATES</p><h3>Status</h3></div></div>
-          <div className="inbox-empty glass-panel"><div className="inbox-empty-icon">◉</div><h4>Status updates are coming next</h4><p>Share short-lived photos, text and updates with the people you choose. This section will appear here when status privacy and media storage are ready.</p></div>
-        </section>}
+        {tab === 'updates' && <StoriesPanel userId={userId} />}
 
         {tab === 'communities' && <section className="content-stack whatsapp-placeholder-page">
           <div className="inbox-title-row"><div><p className="eyebrow">YOUR GROUPS</p><h3>Communities</h3></div></div>
@@ -2261,10 +2256,7 @@ export function ConnectlyShell({ userId, email, initialProfile }: { userId: stri
 
         <footer className="app-footer"><span>CONNECTLY</span><span>Made for meaningful connections</span><span>MESSAGING PREVIEW</span></footer>
       </section>
-      {callError && !callState && <div className="call-toast" role="status">
-        <span>{callError}</span><button type="button" onClick={() => setCallError('')} aria-label="Dismiss call message">×</button>
-      </div>}
-      {callState && <div className="call-overlay" role="dialog" aria-modal="true" aria-label={callState.mode === 'video' ? 'Video call' : 'Audio call'}>
+
         <section className="call-window glass-panel">
           <header className="call-window-header">
             <div><p className="eyebrow">{callState.mode === 'video' ? 'CONNECTLY VIDEO' : 'CONNECTLY VOICE'}</p><h3>{callState.phase === 'incoming' ? 'Incoming call' : callState.phase === 'calling' ? 'Calling…' : callState.phase === 'connecting' ? 'Connecting…' : 'In call'}</h3></div>
