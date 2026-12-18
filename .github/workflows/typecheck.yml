@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - phase-1-auth-friends
+      - phase-2-stories-e2ee-readiness
   pull_request:
     branches:
       - main
