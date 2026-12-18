@@ -28,7 +28,7 @@ export function StoriesPanel({ userId }: { userId: string }) {
   const loadStories = useCallback(async () => {
     const { data, error: loadError } = await supabase
       .from('story_posts')
-      .select('id,user_id,text_content,media_path,media_kind,created_at,expires_at,profiles(username,full_name,avatar_url)')
+      .select('id,user_id,text_content,media_path,media_kind,created_at,expires_at')
       .gt('expires_at', new Date().toISOString())
       .order('created_at', { ascending: false })
       .limit(100)
