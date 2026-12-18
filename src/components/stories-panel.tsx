@@ -34,7 +34,13 @@ export function StoriesPanel({ userId }: { userId: string }) {
       .limit(100)
     if (loadError) { setError(loadError.message); return }
     const rows = (data ?? []) as unknown as Story[]
-    const withUrls = await Promise.all(rows.map(async (story) => {
+    const ownerIds = [...new Set(rows.map((story) => story.user_id))]
+    const { data: profiles } = ownerIds.length
+      ? await supabase.from('profiles').select('id,username,full_name,avatar_url').in('id', ownerIds)
+      : { data: [] }
+    const profileById = new Map((profiles ?? []).map((profile) => [profile.id, profile]))
+    const withProfiles = rows.map((story) => ({ ...story, profiles: profileById.get(story.user_id) ?? null }))
+    const withUrls = await Promise.all(withProfiles.map(async (story) => {
       if (!story.media_path) return story
       const { data: signed } = await supabase.storage.from('story-media').createSignedUrl(story.media_path, 900)
       return { ...story, signed_url: signed?.signedUrl ?? '' }
